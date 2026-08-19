@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:ccxgui/models/settings_model.dart';
+import 'package:ccxgui/utils/constants.dart';
 
 /// Guards the GUI against drifting out of sync with the CCExtractor CLI.
 ///
@@ -55,6 +56,31 @@ bool _helpDocuments(String help, String flag) {
       .hasMatch(help);
 }
 
+/// The enum values clap documents for [flag], e.g. {'ts', 'ps', ...}.
+///
+/// Reads the `Possible values:` block that follows the flag's declaration and
+/// stops at the next flag or section heading.
+Set<String> _possibleValues(String help, String flag) {
+  final lines = help.split('\n');
+  final start =
+      lines.indexWhere((line) => line.trimLeft().startsWith('$flag '));
+  if (start == -1) return {};
+
+  final values = <String>{};
+  // The colon is optional: every value carries a description except
+  // `- simple-xml`, which clap prints bare.
+  final valueLine = RegExp(r'^\s+- ([A-Za-z0-9][A-Za-z0-9-]*)(?::|\s*$)');
+  for (final line in lines.skip(start + 1)) {
+    // Next flag, or a new section heading such as "Output Formats:".
+    if (line.trimLeft().startsWith('--') || RegExp(r'^\S').hasMatch(line)) {
+      break;
+    }
+    final match = valueLine.firstMatch(line);
+    if (match != null) values.add(match.group(1)!);
+  }
+  return values;
+}
+
 void main() {
   test('every flag the GUI can emit is accepted by the CCExtractor CLI', () {
     final binary = _runnableCcextractor();
@@ -85,6 +111,36 @@ void main() {
           'ccextractor exits 7 on an unknown argument, so each one breaks '
           'every extraction run when the user enables that setting.',
     );
+  });
+
+  test('GUI format dropdowns match the CCExtractor CLI exactly', () {
+    final binary = _runnableCcextractor();
+    if (binary == null) {
+      print('!! SKIPPED: no runnable ccextractor found.');
+      return;
+    }
+
+    final help = Process.runSync(binary, ['--help']).stdout.toString();
+
+    // Compares both directions on purpose. A value the CLI dropped makes every
+    // run fail with EXIT_MALFORMED_PARAMETER; a value the CLI gained but the
+    // GUI never lists is silently unreachable, which is how --input=scc went
+    // missing in the first place.
+    void expectMatches(String flag, List<String> guiFormats) {
+      final supported = _possibleValues(help, flag);
+      expect(supported, isNotEmpty,
+          reason: 'Could not parse the possible values for $flag out of '
+              '--help. The help layout changed, so this check is no longer '
+              'verifying anything.');
+      expect(
+        guiFormats.where((format) => format != 'auto/default').toSet(),
+        supported,
+        reason: 'The $flag dropdown has drifted from what $binary accepts.',
+      );
+    }
+
+    expectMatches('--input', inputFormats);
+    expectMatches('--out', outputFormats);
   });
 
   // Runs everywhere, including CI, with no binary required.

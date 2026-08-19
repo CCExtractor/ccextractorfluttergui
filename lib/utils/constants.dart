@@ -115,6 +115,7 @@ List<String> inputFormats = [
   'm2ts',
   'mkv',
   'mxf',
+  'scc',
 ];
 
 /// Output formats
