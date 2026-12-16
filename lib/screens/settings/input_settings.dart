@@ -283,6 +283,36 @@ class InputSettingsScreen extends StatelessWidget {
                           );
                     },
                   ),
+                  CustomSwitchListTile(
+                    title: 'WebVTT timestamp map',
+                    subtitle:
+                        'Enable the X-TIMESTAMP-MAP header for WebVTT (HLS).',
+                    value: state.settingsModel.timestampMap,
+                    onTap: (value) {
+                      context.read<SettingsBloc>().add(
+                            SettingsUpdatedEvent(
+                              state.settingsModel.copyWith(
+                                timestampMap: value,
+                              ),
+                            ),
+                          );
+                    },
+                  ),
+                  CustomSwitchListTile(
+                    title: 'Analyze video',
+                    subtitle:
+                        'Analyze the video stream even if it is not used for subtitles, to provide video information.',
+                    value: state.settingsModel.analyzevideo,
+                    onTap: (value) {
+                      context.read<SettingsBloc>().add(
+                            SettingsUpdatedEvent(
+                              state.settingsModel.copyWith(
+                                analyzevideo: value,
+                              ),
+                            ),
+                          );
+                    },
+                  ),
                   CustomDivider(title: 'Codec settings'),
                   CustomDropDown(
                     title: 'Codec',
