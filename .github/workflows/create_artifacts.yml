@@ -18,12 +18,14 @@ jobs:
     - name: Install Flutter
       uses: subosito/flutter-action@v2
       with:
-        flutter-version: '3.27.2'
+        flutter-version: '3.44.6'
         channel: 'stable'
     - name: Flutter format
       run: |
-        dart format . --set-exit-if-changed
+        # pub get first: without .dart_tool, dart format can't see the package's
+        # language version and formats everything in the newest style
         flutter pub get
+        dart format . --set-exit-if-changed
         flutter pub run import_sorter:main --no-comments --exit-if-changed
     - name: Flutter analyze 
       run: flutter analyze .
@@ -39,7 +41,7 @@ jobs:
     - name: Install Flutter
       uses: subosito/flutter-action@v2
       with:
-        flutter-version: '3.27.2'
+        flutter-version: '3.44.6'
         channel: 'stable'
     - name: Build Windows app
       run: flutter build windows
@@ -67,7 +69,7 @@ jobs:
       - name: Install Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.27.2'
+          flutter-version: '3.44.6'
           channel: 'stable'
       - name: Install Linux build dependencies
         run: |
