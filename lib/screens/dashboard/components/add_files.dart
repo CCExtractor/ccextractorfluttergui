@@ -28,6 +28,10 @@ class AddFilesButton extends StatelessWidget {
             'vob',
             'mkv',
             'mxf',
+            // Scenarist Closed Caption files are plain text, so they match
+            // neither video/* nor any extension above. Without this entry the
+            // 'scc' input format is unreachable from the file picker.
+            'scc',
           ],
           mimeTypes: ['video/*'],
         ),
