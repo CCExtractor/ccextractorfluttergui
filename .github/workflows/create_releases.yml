@@ -14,7 +14,7 @@ jobs:
     - name: Install Flutter
       uses: subosito/flutter-action@v2
       with:
-        flutter-version: '3.27.2'
+        flutter-version: '3.44.6'
         channel: 'stable'
     - name: Build Windows app
       run: flutter build windows
@@ -43,7 +43,7 @@ jobs:
     - name: Install Flutter
       uses: subosito/flutter-action@v2
       with:
-        flutter-version: '3.27.2'
+        flutter-version: '3.44.6'
         channel: 'stable'
     - name: Install Linux build dependencies
       run: |
