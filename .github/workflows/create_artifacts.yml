@@ -11,22 +11,33 @@ on:
 
 jobs:
   flutter_test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # the ccextractor .deb below is built for 24.04
     steps:
     - name: Check out repository
       uses: actions/checkout@v4
     - name: Install Flutter
       uses: subosito/flutter-action@v2
       with:
-        flutter-version: '3.27.2'
+        flutter-version: '3.44.6'
         channel: 'stable'
     - name: Flutter format
       run: |
-        dart format . --set-exit-if-changed
+        # pub get first: without .dart_tool, dart format can't see the package's
+        # language version and formats everything in the newest style
         flutter pub get
+        dart format . --set-exit-if-changed
         flutter pub run import_sorter:main --no-comments --exit-if-changed
-    - name: Flutter analyze 
+    - name: Flutter analyze
       run: flutter analyze .
+    # Without this the CLI flag-parity test in test/cli_parity_test.dart skips:
+    # the bundled Linux binary needs libgpac16, which Ubuntu 24.04 does not
+    # package. Keep this version in step with the bundled binaries.
+    - name: Install CCExtractor (for CLI flag-parity test)
+      run: |
+        curl -sSL -o ccx.deb https://github.com/CCExtractor/ccextractor/releases/download/v0.96.6/ccextractor-hardsubx_0.96.6_amd64.deb
+        sudo apt-get update -qq
+        sudo apt-get install -y ./ccx.deb
+        rm ccx.deb
     - name: Flutter test
       run: flutter test
 
@@ -39,7 +50,7 @@ jobs:
     - name: Install Flutter
       uses: subosito/flutter-action@v2
       with:
-        flutter-version: '3.27.2'
+        flutter-version: '3.44.6'
         channel: 'stable'
     - name: Build Windows app
       run: flutter build windows
@@ -67,7 +78,7 @@ jobs:
       - name: Install Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.27.2'
+          flutter-version: '3.44.6'
           channel: 'stable'
       - name: Install Linux build dependencies
         run: |
